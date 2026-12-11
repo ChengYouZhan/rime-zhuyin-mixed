@@ -4,6 +4,24 @@
 
 以小狼毫內建的「注音·臺灣正體」為基礎，是獨立的方案，不會改動原本的注音方案，兩者可以並存，也共用同一份使用者詞庫。
 
+## 示範
+
+**中英混打**：`pixpin` 自動排英文第一，空白送出；句尾 ㄇㄚ 打出「嗎」；`Ctrl+.`、`Ctrl+/` 打全形標點
+
+![中英混打](docs/mixed.gif)
+
+**英文連打與補完**：送出英文後標點都是半形；`prog` 按 Tab 補成 `program`
+
+![英文連打與補完](docs/english.gif)
+
+**英文模式打字提示**：按 Shift 切到英文，打字時提示補完，↑↓ 選擇、Tab 接受
+
+![英文模式打字提示](docs/ascii.gif)
+
+**符號鍵盤**：按 `` ` `` 在游標上方叫出，按對應的鍵輸入；再按 `` ` `` 切換分類
+
+![符號鍵盤](docs/symkbd.gif)
+
 ## 功能
 
 - **自動判斷英文**：打 `pixpin`、`figma` 這種注音拼不出合理中文的字，英文直接排第一；按空白鍵就送出英文並補一個空格。
@@ -69,6 +87,16 @@ go build -ldflags "-s -w -H windowsgui" -o symkbd.exe .
 # 單檔安裝程式（輸出到上一層資料夾）
 ..\installer\build.ps1
 ```
+
+`tools/gifrec` 會重新錄製 `docs/` 裡的示範 GIF（會在畫面上開示範視窗並模擬按鍵，錄影時不要操作電腦）：
+
+```powershell
+cd tools\gifrec
+go run . -out ..\..\docs            # 全部錄
+go run . -out ..\..\docs -only mixed  # 只錄一段
+```
+
+符號鍵盤那段需要先以 `symkbd.exe --accept-injected` 執行符號鍵盤（它平常會忽略模擬按鍵），錄完再改回一般方式執行。
 
 `tools/test_rime.py` 用小狼毫的 `rime.dll` 跑按鍵測試：
 
