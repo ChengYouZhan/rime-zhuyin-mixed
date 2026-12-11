@@ -1,0 +1,9 @@
+# 注音中英混打：選過英文的輸入，下次英文排第一；行首 - 表示英文排第一時改選了中文，之後不再搶第一。可手動編輯。
+clear
+ctrl
+enter
+if
+main
+name
+pixpin
+shift

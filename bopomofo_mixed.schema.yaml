@@ -1,0 +1,94 @@
+# Rime schema
+# encoding: utf-8
+#
+# 注音·中英混打：以小狼毫內建的「注音·臺灣正體」為基礎的獨立方案。
+# 不會改動原本的「注音」「注音·臺灣正體」，兩者可以並存。
+# 字詞庫與使用者詞庫（terra_pinyin）和原本的注音共用，選過的詞會互通。
+#
+# 按鍵：
+#   英文排第一時按空白鍵：直接送出英文並補一個空格（數字不補空格），進入英文連打
+#   Tab：接受補完（wat → water）
+#   英文連打中 , . ; : ! ? " ( ) 是半形符號；Enter、Esc、送出中文就結束連打
+#   單按左／右 Shift：把已打的按鍵以英文原樣送出，並切換中／英
+#   以大寫字母開頭：整串直接當英文
+#   Shift+Enter、Ctrl+Enter：把已打的按鍵以英文原樣送出
+#   Ctrl+,  Ctrl+.  Ctrl+/  Ctrl+;  Ctrl+'：，。？：「」
+#   Shift+, Shift+. Shift+/ Shift+; Shift+'：< > ? : "（半形英文符號）
+#   英文模式（Shift 切到西文）：打字時提示補完，Tab 接受，空白／標點／Enter 照常輸入
+#   `：符號鍵盤（再按 ` 切換 一般／數學／特殊，按對應的鍵直接送出）
+#
+# 自訂請寫在 bopomofo_mixed.custom.yaml，不要直接改這個檔。
+
+__include: bopomofo_tw.schema:/
+
+schema:
+  schema_id: bopomofo_mixed
+  name: 注音·中英混打
+  version: '1.0'
+  author:
+    - 以「注音·臺灣正體」（佛振）為基礎修改
+  description: |
+    注音（大千式）中英混打，輸出臺灣正體字形。
+    英文、數字會出現在候選裡，判斷為英文時排第一，按空白鍵直接送出。
+    按 ` 開啟符號鍵盤。
+  dependencies:
+    - stroke
+
+translator:
+  prism: bopomofo_mixed
+
+__patch:
+  - engine/processors:
+      - lua_processor@*mixed_keys
+      - ascii_composer
+      - recognizer
+      - key_binder
+      - speller
+      - punctuator
+      - selector
+      - navigator
+      - fluency_editor
+    engine/translators/+:
+      - lua_translator@*mixed_symbols
+      - lua_translator@*mixed_ascii
+    engine/filters/+:
+      - lua_filter@*mixed_english
+      # 句尾 ㄇㄚ 優先「嗎」（你好 ㄇㄚˉ → 你好嗎），見 lua/mixed_ma.lua
+      - lua_filter@*mixed_ma
+
+    ascii_composer/switch_key/Shift_L: commit_code
+    ascii_composer/switch_key/Shift_R: commit_code
+
+    editor/bindings/Shift+Return: commit_raw_input
+    editor/bindings/Control+Return: commit_raw_input
+
+    # 以聲調鍵 3 4 6 7 開頭的數字（如 3.14、400）原本不會進入注音組字，
+    # 改由 recognizer 收進來，再由 lua 提供數字候選
+    recognizer/patterns/mixed_number: "^[3467][0-9]*[.]?[0-9]*$"
+    # ` 改作符號鍵盤（原本是筆畫反查，停用）
+    recognizer/patterns/symbol_keyboard: "^`+$"
+    recognizer/patterns/reverse_lookup: "^(?!)$"
+
+    # Shift+標點改輸出半形英文符號；全形中文標點改用 Ctrl（見 mixed_keys.lua）
+    'punctuator/half_shape/<': { commit: '<' }
+    'punctuator/half_shape/>': { commit: '>' }
+    'punctuator/half_shape/?': { commit: '?' }
+    'punctuator/half_shape/:': { commit: ':' }
+    'punctuator/half_shape/"': { commit: '"' }
+    'punctuator/full_shape/<': { commit: '<' }
+    'punctuator/full_shape/>': { commit: '>' }
+    'punctuator/full_shape/?': { commit: '?' }
+    'punctuator/full_shape/:': { commit: ':' }
+    'punctuator/full_shape/"': { commit: '"' }
+
+    # 組字直接顯示在輸入框裡（英文顯示字母，中文顯示注音）
+    style/inline_preedit: true
+
+    mixed_english:
+      # 英文詞表、補完用常用字表與學習紀錄，放在 Rime 使用者資料夾
+      word_list: english_words.txt
+      rank_list: english_rank.txt
+      learned_file: mixed_english_learned.txt
+      # 英文模式（Shift 切到西文）打字時顯示補完提示；不要的話改成 false
+      ascii_suggest: true
+  - bopomofo_mixed.custom:/patch?
