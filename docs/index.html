@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>注音·中英混打 — 小狼毫注音方案</title>
+<meta name="description" content="給小狼毫（Weasel）用的 Rime 注音方案：打中文時不用切換就能夾英文，英文補完提示、句尾「嗎」修正，並附螢幕符號鍵盤。">
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --text: #1d2330;
+    --muted: #5b6475;
+    --line: #e2e5ea;
+    --accent: #1f5f99;
+    --accent-ink: #ffffff;
+    --code-bg: #eef1f5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171c;
+      --card: #1c2027;
+      --text: #e6e9ee;
+      --muted: #9aa3b2;
+      --line: #2c323c;
+      --accent: #5aa0e0;
+      --accent-ink: #0d1117;
+      --code-bg: #262b33;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.7 "Microsoft JhengHei UI", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+  }
+  a { color: var(--accent); }
+  main { max-width: 960px; margin: 0 auto; padding: 0 20px 64px; }
+
+  header { padding: 72px 0 40px; text-align: center; }
+  header h1 { font-size: clamp(32px, 6vw, 48px); margin: 0 0 8px; letter-spacing: .02em; }
+  header p.lead { font-size: 18px; color: var(--muted); margin: 0 auto 28px; max-width: 36em; }
+  .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-block; padding: 11px 22px; border-radius: 8px;
+    text-decoration: none; font-weight: 600; border: 1px solid var(--accent);
+  }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); }
+  .btn.secondary { color: var(--accent); }
+  .note { color: var(--muted); font-size: 14px; margin-top: 14px; }
+
+  h2 { font-size: 24px; margin: 56px 0 18px; }
+
+  .demo {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 20px; margin-bottom: 20px;
+  }
+  .demo h3 { margin: 0 0 4px; font-size: 18px; }
+  .demo p { margin: 0 0 14px; color: var(--muted); }
+  .demo img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 6px; }
+
+  .features { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .feature { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .feature h3 { margin: 0 0 6px; font-size: 16px; }
+  .feature p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  kbd, code {
+    font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em;
+    background: var(--code-bg); border-radius: 4px; padding: 1px 6px;
+  }
+  kbd { border: 1px solid var(--line); border-bottom-width: 2px; }
+
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 14px; color: var(--muted); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+
+  ol.steps { padding-left: 1.3em; }
+  ol.steps li { margin-bottom: 8px; }
+  pre {
+    background: var(--code-bg); border-radius: 8px; padding: 14px 16px; overflow-x: auto;
+    font: 14px/1.6 Consolas, "Cascadia Mono", monospace;
+  }
+
+
+  .try { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+  .try h3 { margin: 0 0 4px; font-size: 18px; }
+  .try > p { margin: 0 0 14px; color: var(--muted); }
+  .modes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .modes button {
+    font: inherit; font-size: 14px; padding: 5px 14px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: transparent; color: var(--text);
+  }
+  .modes button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .kbd-wrap { overflow-x: auto; padding-bottom: 4px; }
+  .kb { --k: min(52px, calc((100vw - 96px) / 15.6)); display: flex; flex-direction: column; gap: 6px; width: max-content; margin: 0 auto; }
+  .kb-row { display: flex; gap: 6px; }
+  .key {
+    position: relative; width: var(--k); height: var(--k); border-radius: 8px; cursor: default;
+    border: 1px solid var(--line); border-bottom-width: 3px; background: var(--bg);
+    display: flex; align-items: center; justify-content: center; font-size: calc(var(--k) * .38); color: var(--text);
+    font-family: inherit; padding: 0; transition: transform .06s, background .1s;
+  }
+  .key .cap { position: absolute; top: 3px; left: 6px; font-size: 11px; color: var(--muted); font-family: Consolas, monospace; }
+  .key.empty { color: transparent; }
+  .key.changed { border-color: var(--accent); }
+  .key.clickable { cursor: pointer; }
+  .key.clickable:hover { background: var(--code-bg); }
+  .key.hit { transform: translateY(2px); background: var(--accent); color: var(--accent-ink); }
+  .key.hit .cap { color: var(--accent-ink); }
+  .key.space { width: calc(var(--k) * 6.5); font-size: 15px; }
+  .kb-row.r2 { padding-left: calc(var(--k) * .55); } .kb-row.r3 { padding-left: calc(var(--k) * .8); }
+  .kb-row.r4 { padding-left: calc(var(--k) * 1.27); } .kb-row.r5 { padding-left: calc(var(--k) * 3.6); }
+  .legend { color: var(--muted); font-size: 14px; margin: 12px 0 0; min-height: 1.7em; }
+  .out { display: flex; gap: 8px; margin-top: 12px; align-items: center; }
+  .out input, .complete input {
+    flex: 1; font: inherit; font-size: 18px; padding: 8px 12px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--text);
+  }
+  .out button { font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; }
+  .complete { position: relative; max-width: 420px; }
+  .complete input { width: 100%; font-family: Consolas, "Cascadia Mono", monospace; }
+  .cands { list-style: none; margin: 6px 0 0; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); min-height: 44px; }
+  .cands li { padding: 4px 10px; border-radius: 6px; font-family: Consolas, "Cascadia Mono", monospace; display: flex; justify-content: space-between; cursor: pointer; }
+  .cands li.sel { background: var(--accent); color: var(--accent-ink); }
+  .cands li .hint { font-family: inherit; font-size: 13px; opacity: .8; }
+  .cands li.none { color: var(--muted); cursor: default; font-family: inherit; }
+  footer { border-top: 1px solid var(--line); margin-top: 64px; padding-top: 20px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>注音·中英混打</h1>
+  <p class="lead">給小狼毫（Weasel）用的 Rime 注音方案。打中文時不用切換就能夾英文，並附螢幕符號鍵盤。</p>
+  <div class="actions">
+    <a class="btn primary" href="https://github.com/ChengYouZhan/rime-zhuyin-mixed/releases/latest">下載安裝程式</a>
+    <a class="btn secondary" href="https://github.com/ChengYouZhan/rime-zhuyin-mixed">GitHub 原始碼</a>
+  </div>
+  <p class="note">Windows ・ 需要先安裝 <a href="https://github.com/rime/weasel/releases">小狼毫</a> 0.17 以上 ・ MIT 授權</p>
+</header>
+
+
+<h2>線上體驗</h2>
+
+<section class="try" id="keymap">
+  <h3>按鍵對照</h3>
+  <p>切換模式看每個鍵會打出什麼；也可以直接按實體鍵盤。符號分類裡點一下或按對應的鍵就會加進下方的框，按 <kbd>`</kbd> 切換分類，就像真的符號鍵盤。</p>
+  <div class="modes" role="group" aria-label="模式"></div>
+  <div class="kbd-wrap"><div class="kb" aria-live="polite"></div></div>
+  <p class="legend"></p>
+  <div class="out">
+    <input type="text" aria-label="符號輸出" placeholder="點符號鍵會加在這裡">
+    <button type="button" data-act="copy">複製</button>
+    <button type="button" data-act="clear">清除</button>
+  </div>
+</section>
+
+<section class="try" id="complete">
+  <h3>英文補完</h3>
+  <p>打英文字的開頭，看輸入法會提示哪些字（依常用程度排序）。<kbd>Tab</kbd> 接受第一個建議，<kbd>↑</kbd><kbd>↓</kbd> 選擇，<kbd>Enter</kbd> 送出。實際使用時，你選過的字也會優先出現。</p>
+  <div class="complete">
+    <input type="text" aria-label="英文" placeholder="例如 prog、hel、wat" autocomplete="off" spellcheck="false">
+    <ul class="cands" aria-live="polite"></ul>
+  </div>
+  <p class="legend" id="sent"></p>
+</section>
+
+<h2>實際使用</h2>
+
+<section class="demo">
+  <h3>中英混打</h3>
+  <p><code>pixpin</code> 自動排英文第一，空白送出；句尾 ㄇㄚ 打出「嗎」；<kbd>Ctrl</kbd>+<kbd>.</kbd>、<kbd>Ctrl</kbd>+<kbd>/</kbd> 打全形標點。</p>
+  <img src="mixed.gif" alt="輸入「我用pixpin 截圖。你好嗎？」的過程" loading="lazy">
+</section>
+
+<section class="demo">
+  <h3>英文連打與補完</h3>
+  <p>送出英文後，標點都是半形，整句英文不用切換；<code>prog</code> 按 <kbd>Tab</kbd> 補成 <code>program</code>。</p>
+  <img src="english.gif" alt="輸入「hello i want to drink water, ok?」與補完 program 的過程" loading="lazy">
+</section>
+
+<section class="demo">
+  <h3>英文模式打字提示</h3>
+  <p>按 <kbd>Shift</kbd> 切到英文，打字時提示補完；<kbd>↑</kbd><kbd>↓</kbd> 選擇、<kbd>Tab</kbd> 接受。</p>
+  <img src="ascii.gif" alt="英文模式輸入 hel 顯示 help、hello 等建議" loading="lazy">
+</section>
+
+<section class="demo">
+  <h3>符號鍵盤</h3>
+  <p>按 <kbd>`</kbd> 在游標上方叫出，按鍵盤上對應的鍵輸入；再按 <kbd>`</kbd> 切換一般／數學／特殊。</p>
+  <img src="symkbd.gif" alt="用符號鍵盤輸入《截圖》與 3×4" loading="lazy">
+</section>
+
+<h2>功能</h2>
+<div class="features">
+  <div class="feature">
+    <h3>自動判斷英文</h3>
+    <p>注音拼不出合理中文的字，英文直接排第一，按空白送出並補空格。</p>
+  </div>
+  <div class="feature">
+    <h3>英文連打</h3>
+    <p>送出英文後 <code>, . ; : ! ? " ( )</code> 都是半形；Enter、Esc 或送出中文就結束。</p>
+  </div>
+  <div class="feature">
+    <h3>補完提示</h3>
+    <p>依英文常用字排序提示補完，按 Tab 接受；英文模式下也有。</p>
+  </div>
+  <div class="feature">
+    <h3>句尾「嗎」</h3>
+    <p>「你好 ㄇㄚ」加空白會打出「你好嗎」；爸媽、媽媽等詞照舊。</p>
+  </div>
+  <div class="feature">
+    <h3>全形標點</h3>
+    <p>大千式注音的 <code>, . / ; '</code> 是注音符號，改用 Ctrl 組合鍵打 ，。？：「」。</p>
+  </div>
+  <div class="feature">
+    <h3>會學習</h3>
+    <p>選過的英文下次排第一；英文排第一時改選中文，之後就不再搶第一。</p>
+  </div>
+</div>
+
+<h2>按鍵</h2>
+<table>
+  <thead><tr><th>按鍵</th><th>作用</th></tr></thead>
+  <tbody>
+    <tr><td><kbd>Space</kbd>（英文排第一時）</td><td>送出英文並補空格，進入英文連打</td></tr>
+    <tr><td><kbd>Tab</kbd></td><td>接受補完</td></tr>
+    <tr><td>單按 <kbd>Shift</kbd></td><td>切換中／英；打中文到一半時，已打的按鍵變成英文留在組字區，可以接著打</td></tr>
+    <tr><td><kbd>Enter</kbd>（組字中）</td><td>只送出組字，不會把訊息送出</td></tr>
+    <tr><td><kbd>Shift</kbd>+<kbd>Enter</kbd>、<kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>已打的按鍵以英文原樣送出</td></tr>
+    <tr><td>以大寫字母開頭</td><td>整串直接當英文</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>,</kbd> <kbd>.</kbd> <kbd>/</kbd> <kbd>;</kbd> <kbd>'</kbd></td><td>，。？：「」</td></tr>
+    <tr><td><kbd>Shift</kbd>+<kbd>,</kbd> <kbd>.</kbd> <kbd>/</kbd> <kbd>;</kbd> <kbd>'</kbd></td><td><code>&lt; &gt; ? : "</code>（半形）</td></tr>
+    <tr><td><kbd>`</kbd></td><td>符號鍵盤；再按切換分類，<kbd>Esc</kbd> 關閉</td></tr>
+  </tbody>
+</table>
+
+<h2>安裝</h2>
+<ol class="steps">
+  <li>安裝 <a href="https://github.com/rime/weasel/releases">小狼毫</a>（0.17.4 測試過）。</li>
+  <li>到 <a href="https://github.com/ChengYouZhan/rime-zhuyin-mixed/releases/latest">Releases</a> 下載 <code>bopomofo-mixed-english-setup.exe</code>，雙擊執行。<br>
+    若出現「Windows 已保護您的電腦」，按「其他資訊 → 仍要執行」（安裝檔沒有數位簽章）。</li>
+  <li>按 <kbd>Ctrl</kbd>+<kbd>`</kbd> 或 <kbd>F4</kbd>，選「注音·中英混打」。</li>
+</ol>
+<p>不會改動原本的「注音」「注音·臺灣正體」，兩者可以並存。想關掉英文模式的打字提示，在 <code>%APPDATA%\Rime\bopomofo_mixed.custom.yaml</code> 寫入：</p>
+<pre>patch:
+  mixed_english/ascii_suggest: false</pre>
+
+<footer>
+  程式碼以 MIT 授權。<code>english_rank.txt</code> 由 <a href="https://github.com/hermitdave/FrequencyWords">hermitdave/FrequencyWords</a>（OpenSubtitles 2018）產生，以 CC BY-SA 4.0 授權。
+  方案以 Rime 的「注音·臺灣正體」為基礎。
+</footer>
+
+</main>
+
+<script src="words.js"></script>
+<script>
+(() => {
+  const ROWS = ["1234567890-=", "qwertyuiop[]\\", "asdfghjkl;'", "zxcvbnm,./"];
+  const ZHUYIN = {
+    "1":"ㄅ","2":"ㄉ","3":"ˇ","4":"ˋ","5":"ㄓ","6":"ˊ","7":"˙","8":"ㄚ","9":"ㄞ","0":"ㄢ","-":"ㄦ",
+    q:"ㄆ",w:"ㄊ",e:"ㄍ",r:"ㄐ",t:"ㄔ",y:"ㄗ",u:"ㄧ",i:"ㄛ",o:"ㄟ",p:"ㄣ",
+    a:"ㄇ",s:"ㄋ",d:"ㄎ",f:"ㄑ",g:"ㄕ",h:"ㄘ",j:"ㄨ",k:"ㄜ",l:"ㄠ",";":"ㄤ",
+    z:"ㄈ",x:"ㄌ",c:"ㄏ",v:"ㄒ",b:"ㄖ",n:"ㄙ",m:"ㄩ",",":"ㄝ",".":"ㄡ","/":"ㄥ"
+  };
+  const SHIFT = { ",":"<", ".":">", "/":"?", ";":":", "'":"\"" };
+  const CTRL = { ",":"，", ".":"。", "/":"？", ";":"：", "'":"「」" };
+  const SYMBOLS = {
+    "一般": ["１ ２ ３ ４ ５ ６ ７ ８ ９ ０ － ＝", "《 》 〈 〉 〝 〞 【 】 （ ） 〔 〕 ＼", "※ ＊ ○ ● 「 」 『 』 ： ； 、", "！ ？ … ⋯ — ｛ ｝ ， 。 ／"],
+    "數學": ["¹ ² ³ ⁴ ⁵ ⁶ ⁷ ⁸ ⁹ ⁰ ± ≠", "＋ － × ÷ ＝ ≈ ≒ ≡ ≦ ≧ ＜ ＞ ∞", "√ ∛ ∫ ∮ ∑ ∏ ∂ ∇ ∠ ⊥ ∥", "∵ ∴ ％ ‰ ° ℃ ℉ π Ω ∅"],
+    "特殊": ["① ② ③ ④ ⑤ ⑥ ⑦ ⑧ ⑨ ⑩ ← →", "★ ☆ ◎ ◇ ◆ □ ■ △ ▲ ▽ ↑ ↓ ↔", "♀ ♂ ♪ ♫ ☎ ✓ ✗ § © ® ™", "€ £ ¥ ＄ ＠ ＃ ＆ 〃 ． 々"]
+  };
+  const SYM_NAMES = Object.keys(SYMBOLS);
+  const MODES = [
+    { id: "zhuyin", label: "注音", legend: "大千式注音。空白鍵是一聲，6 3 4 7 是二、三、四聲與輕聲。" },
+    { id: "shift", label: "Shift", legend: "Shift+字母：直接打英文（大寫開頭整串當英文）。框起來的鍵改成半形英文符號。單按空白處的 Shift 切換中／英。" },
+    { id: "ctrl", label: "Ctrl", legend: "這幾個鍵在注音裡是注音符號，所以全形標點改用 Ctrl 組合鍵。Ctrl+' 會輪流打出「 和 」。" },
+    ...SYM_NAMES.map(n => ({ id: n, label: "符號：" + n, legend: "點一下或按對應的鍵加入下方的框；按 ` 切換分類。" }))
+  ];
+  const CODE_TO_KEY = {
+    Minus:"-", Equal:"=", BracketLeft:"[", BracketRight:"]", Backslash:"\\", Semicolon:";",
+    Quote:"'", Comma:",", Period:".", Slash:"/", Space:" "
+  };
+
+  const box = document.getElementById("keymap");
+  const kb = box.querySelector(".kb");
+  const modeBar = box.querySelector(".modes");
+  const legend = box.querySelector(".legend");
+  const out = box.querySelector(".out input");
+  let mode = "zhuyin";
+  const keyEls = {};
+
+  function symbolFor(k) {
+    if (!SYMBOLS[mode]) return null;
+    for (let r = 0; r < ROWS.length; r++) {
+      const c = ROWS[r].indexOf(k);
+      if (c >= 0) return SYMBOLS[mode][r].split(" ")[c] || null;
+    }
+    return null;
+  }
+  function label(k) {
+    if (k === " ") return mode === "zhuyin" ? "一聲（ˉ）" : mode === "shift" ? "切換中／英（單按）" : "";
+    if (mode === "zhuyin") return ZHUYIN[k] || "";
+    if (mode === "shift") return SHIFT[k] || (/[a-z]/.test(k) ? k.toUpperCase() : "");
+    if (mode === "ctrl") return CTRL[k] || "";
+    return symbolFor(k) || "";
+  }
+  function build() {
+    ROWS.forEach((row, i) => {
+      const r = document.createElement("div");
+      r.className = "kb-row r" + (i + 1);
+      for (const k of row) r.appendChild(makeKey(k));
+      kb.appendChild(r);
+    });
+    const r = document.createElement("div");
+    r.className = "kb-row r5";
+    r.appendChild(makeKey(" "));
+    kb.appendChild(r);
+    MODES.forEach(m => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = m.label; b.dataset.mode = m.id;
+      b.addEventListener("click", () => setMode(m.id));
+      modeBar.appendChild(b);
+    });
+  }
+  function makeKey(k) {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = "key" + (k === " " ? " space" : "");
+    el.innerHTML = '<span class="cap"></span><span class="v"></span>';
+    el.querySelector(".cap").textContent = k === " " ? "Space" : k.toUpperCase();
+    el.addEventListener("click", () => typeSymbol(k));
+    keyEls[k] = el;
+    return el;
+  }
+  function setMode(id) {
+    mode = id;
+    for (const [k, el] of Object.entries(keyEls)) {
+      const v = label(k);
+      el.querySelector(".v").textContent = v || "·";
+      el.classList.toggle("empty", !v);
+      el.classList.toggle("changed", (mode === "shift" && k in SHIFT) || (mode === "ctrl" && k in CTRL));
+      el.classList.toggle("clickable", !!SYMBOLS[mode] && !!v);
+      el.tabIndex = SYMBOLS[mode] && v ? 0 : -1;
+    }
+    modeBar.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode));
+    legend.textContent = MODES.find(m => m.id === mode).legend;
+  }
+  function typeSymbol(k) {
+    const v = symbolFor(k);
+    if (!v) return false;
+    out.value += v;
+    return true;
+  }
+  function flash(k) {
+    const el = keyEls[k];
+    if (!el) return;
+    el.classList.add("hit");
+    setTimeout(() => el.classList.remove("hit"), 160);
+  }
+
+  document.addEventListener("keydown", e => {
+    if (e.target.closest && e.target.closest("input, textarea")) return;
+    if (e.altKey || e.metaKey) return;
+    let k = CODE_TO_KEY[e.code] || (/^Key[A-Z]$/.test(e.code) ? e.code.slice(3).toLowerCase() : /^Digit\d$/.test(e.code) ? e.code.slice(5) : null);
+    if (e.code === "Backquote") {
+      // ` 切換符號分類（從其他模式進入「一般」）
+      const i = SYM_NAMES.indexOf(mode);
+      setMode(SYM_NAMES[(i + 1) % SYM_NAMES.length]);
+      e.preventDefault();
+      return;
+    }
+    if (!k) return;
+    const r = box.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return; // 只在對照表看得到時反應
+    if (e.ctrlKey && CTRL[k]) { setMode("ctrl"); flash(k); e.preventDefault(); return; }
+    if (e.ctrlKey) return;
+    if (e.shiftKey && mode !== "shift" && !SYMBOLS[mode]) setMode("shift");
+    flash(k);
+    if (typeSymbol(k) || k === " ") e.preventDefault();
+  });
+  box.querySelector('[data-act="copy"]').addEventListener("click", () => navigator.clipboard && navigator.clipboard.writeText(out.value));
+  box.querySelector('[data-act="clear"]').addEventListener("click", () => { out.value = ""; });
+  build();
+  setMode("zhuyin");
+})();
+
+(() => {
+  const WORDS = window.RANKED_WORDS || [];
+  const box = document.getElementById("complete");
+  const input = box.querySelector("input");
+  const list = box.querySelector(".cands");
+  const sent = document.getElementById("sent");
+  let cands = [], sel = 0;
+
+  function suggest(prefix) {
+    const p = prefix.toLowerCase(), found = [];
+    for (const w of WORDS) {
+      if (w.length > p.length && w.startsWith(p)) { found.push(w); if (found.length === 4) break; }
+    }
+    const fix = w => prefix[0] === prefix[0].toUpperCase() && /[A-Z]/.test(prefix[0])
+      ? (prefix.length > 1 && prefix === prefix.toUpperCase() ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1)) : w;
+    return found.map(fix);
+  }
+  function render() {
+    const v = input.value;
+    list.innerHTML = "";
+    if (!/^[A-Za-z]+$/.test(v)) {
+      cands = [];
+      const li = document.createElement("li");
+      li.className = "none";
+      li.textContent = v ? "只支援英文字母" : (WORDS.length ? "開始打字…" : "字表載入失敗");
+      list.appendChild(li);
+      return;
+    }
+    cands = [v, ...suggest(v)];
+    sel = Math.min(sel, cands.length - 1);
+    cands.forEach((w, i) => {
+      const li = document.createElement("li");
+      li.className = i === sel ? "sel" : "";
+      li.innerHTML = '<span></span><span class="hint"></span>';
+      li.firstChild.textContent = (i + 1) + ". " + w;
+      li.lastChild.textContent = i === 1 ? "〔Tab〕" : i === 0 ? "原本打的" : "";
+      li.addEventListener("mousedown", e => { e.preventDefault(); commit(w); });
+      list.appendChild(li);
+    });
+  }
+  function commit(w) {
+    sent.textContent = "送出：" + w;
+    input.value = ""; sel = 0; render();
+  }
+  input.addEventListener("input", () => { sel = 0; render(); });
+  input.addEventListener("keydown", e => {
+    if (!cands.length) return;
+    if (e.key === "Tab" && cands.length > 1) { input.value = cands[1]; sel = 0; render(); e.preventDefault(); }
+    else if (e.key === "ArrowDown") { sel = (sel + 1) % cands.length; render(); e.preventDefault(); }
+    else if (e.key === "ArrowUp") { sel = (sel - 1 + cands.length) % cands.length; render(); e.preventDefault(); }
+    else if (e.key === "Enter" || e.key === " ") { commit(cands[sel]); e.preventDefault(); }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

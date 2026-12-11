@@ -2,6 +2,8 @@
 
 給 [小狼毫（Weasel）](https://github.com/rime/weasel) 用的 Rime 注音方案：打中文時不用切換就能夾英文，並附一個螢幕符號鍵盤。
 
+**介紹頁與線上體驗：** <https://chengyouzhan.github.io/rime-zhuyin-mixed/>（按鍵對照、英文補完可以直接在網頁上試）
+
 以小狼毫內建的「注音·臺灣正體」為基礎，是獨立的方案，不會改動原本的注音方案，兩者可以並存，也共用同一份使用者詞庫。
 
 ## 示範
@@ -56,7 +58,8 @@
 |---|---|
 | 空白（英文排第一時） | 送出英文並補空格，進入英文連打 |
 | Tab | 接受補完 |
-| 單按左／右 Shift | 已打的按鍵以英文原樣送出，並切換中／英 |
+| 單按左／右 Shift | 切換中／英；打中文到一半時，已打的按鍵變成英文留在組字區（有底線），可以接著打英文 |
+| Enter（組字中） | 只送出組字，不會連帶把訊息送出（中、英文模式都一樣） |
 | Shift+Enter、Ctrl+Enter | 已打的按鍵以英文原樣送出 |
 | 以大寫字母開頭 | 整串直接當英文 |
 | `Ctrl+,` `Ctrl+.` `Ctrl+/` `Ctrl+;` `Ctrl+'` | ，。？：「」 |
@@ -97,6 +100,8 @@ go run . -out ..\..\docs -only mixed  # 只錄一段
 ```
 
 符號鍵盤那段需要先以 `symkbd.exe --accept-injected` 執行符號鍵盤（它平常會忽略模擬按鍵），錄完再改回一般方式執行。
+
+`docs/index.html` 是介紹頁（GitHub Pages 從 `main` 分支的 `/docs` 發布）；英文補完體驗用的 `docs/words.js` 由 `python tools/gen_web_words.py` 產生。
 
 `tools/test_rime.py` 用小狼毫的 `rime.dll` 跑按鍵測試：
 

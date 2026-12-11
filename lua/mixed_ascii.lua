@@ -109,7 +109,8 @@ end
 
 function M.func(input, seg, env)
   if not env.enabled or not env.engine.context:get_option("ascii_mode") then return end
-  if not input:match("^%a[%w'%-]*$") then return end
+  -- 從中文切過來的組字可能含注音按鍵（數字、, . ; /），照樣當作打的字
+  if not input:match("^[%w%p]+$") then return end
   local typed = Candidate("ascii", seg.start, seg._end, input, "")
   typed.preedit = input
   yield(typed)

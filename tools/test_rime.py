@@ -262,6 +262,25 @@ def main(install_dir, scratch):
     key_result(*keys("hello"), ("a", CONTROL))
     key_result(("1", 0), (",", 0), ("space", 0))
     rime.RimeSetOption(s, b"ascii_mode", 0)
+    print("Shift in the middle of Chinese -> raw keys stay in composition:")
+    RELEASE = 1 << 30
+    for word, tail in [("su3cl3", [("Return", 0)]), ("pixpin", [("space", 0)]),
+                       ("ru,6", [("Return", 0)]), ("hel", [("Tab", 0), ("Return", 0)])]:
+        rime.RimeClearComposition(s); state()
+        rime.RimeSimulateKeySequence(s, word.encode())
+        rime.RimeProcessKey(s, 0xFFE1, 0)
+        h = rime.RimeProcessKey(s, 0xFFE1, RELEASE)
+        pre, cands, text = state()
+        ascii_on = rime.RimeGetOption(s, b"ascii_mode")
+        rets = [rime.RimeProcessKey(s, NAMED.get(n) or ord(n), m) for n, m in tail]
+        _, _, text2 = state()
+        print(f"   {word:8} shift-release handled={h} ascii={ascii_on} commit={text!r} [{pre}] {' | '.join(cands[:3])}"
+              f"  then {[n for n, _ in tail]} handled={rets} commit={text2!r}")
+        rime.RimeSetOption(s, b"ascii_mode", 0)
+    rime.RimeClearComposition(s); state()
+    rime.RimeProcessKey(s, 0xFFE1, 0); rime.RimeProcessKey(s, 0xFFE1, RELEASE)
+    print("   Shift with nothing typed toggles ascii_mode:", rime.RimeGetOption(s, b"ascii_mode"))
+    rime.RimeSetOption(s, b"ascii_mode", 0)
     print("back to Chinese:")
     run("su3cl3")
     run("hello", ("space", 0))

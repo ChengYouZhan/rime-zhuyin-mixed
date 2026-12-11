@@ -9,8 +9,10 @@
 --   5. `：符號鍵盤（symkbd.exe）在跑就叫它顯示／隱藏；沒在跑則用候選窗版
 --      （候選窗版裡按 ` 切換分類，按對應的鍵直接送出符號）
 --   6. 英文模式（Shift 切到西文）：開了 mixed_english/ascii_suggest 時，字母收進組字區
---      讓 mixed_ascii.lua 給補完提示；空白、標點、Enter 先送出打的字再照常輸入，
---      Tab 換成第一個建議，↑↓ 選建議，Esc 送出打的字。沒開提示就完全不處理。
+--      讓 mixed_ascii.lua 給補完提示；空白、標點先送出打的字再照常輸入，
+--      Enter 只送出打的字（不送出訊息），Tab 換成第一個建議，↑↓ 選建議，Esc 送出打的字。
+--      沒開提示就完全不處理。
+--   7. 打中文到一半單按 Shift：已打的按鍵變成英文留在組字區並切到英文模式（見 shift_to_english）
 
 local symbols = require("mixed_symbols")
 
@@ -125,13 +127,46 @@ local function ascii_mode(env, key, ctx)
     return kAccepted
   end
   if ASCII_KEEP[code] then return kNoop end
+  -- Enter 只送出打的字，不把 Enter 交給程式（和中文模式一樣，避免聊天軟體直接送出訊息）
+  if code == RETURN or code == KP_ENTER then
+    ctx:commit()
+    return kAccepted
+  end
   -- 其他鍵（空白、標點、Enter、方向鍵、組合鍵…）：先送出目前選的字，按鍵照常交給程式
   ctx:commit()
   if code == ESCAPE then return kAccepted end
   return kNoop
 end
 
+local SHIFT_L, SHIFT_R = 0xffe1, 0xffe2
+
+-- 打中文到一半單按 Shift：已打的按鍵變成英文、留在組字區（有底線）並切到英文模式，
+-- 可以接著打英文，Enter 才送出。沒開英文模式提示時照 schema 的 commit_code 直接送出。
+local function shift_to_english(env, key, ctx)
+  local code = key.keycode
+  if code ~= SHIFT_L and code ~= SHIFT_R then
+    if not key:release() then env.shift_alone = false end
+    return nil
+  end
+  local eligible = env.ascii_suggest and ctx:is_composing()
+    and not ctx:get_option("ascii_mode") and not ctx.input:match("^`+$")
+  if not key:release() then
+    env.shift_alone = eligible
+    return kNoop
+  end
+  local alone = env.shift_alone
+  env.shift_alone = false
+  if not (alone and eligible) then return kNoop end
+  local raw = ctx.input
+  ctx:set_option("ascii_mode", true)
+  ctx.input = raw
+  set_streak(ctx, false)
+  return kAccepted
+end
+
 function M.func(key, env)
+  local shifted = shift_to_english(env, key, env.engine.context)
+  if shifted then return shifted end
   if key:release() or key:alt() or key:super() then return kNoop end
   local ctx = env.engine.context
   if ctx:get_option("ascii_mode") then
